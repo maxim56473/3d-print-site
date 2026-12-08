@@ -10,20 +10,24 @@
    ========================================================== */
 
 const WORKS = [
-  { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'Фигурка' },
-  { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'Фигурка' },
-  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'Первая печать под заказ' },
-  { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'Фигурка' },
-  { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'Фигурка' }
+  { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'Фигурка',
+    review: 'Забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', author: 'Покупатель' },
+  { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'Фигурка',
+    review: 'Всё устраивает, спасибо!', author: 'Покупатель' },
+  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'Первая печать под заказ',
+    review: 'Первая печать под заказ. Заказчик отзыв не оставил.', author: 'Заказчик' },
+  { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'Фигурка',
+    review: 'Взял попробовать — очень понравилось, дёшево.', author: 'Покупатель' },
+  { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'Фигурка',
+    review: 'Как всегда на чилле. Гладенькая, милая, поставил на стол — глаз радует! Быстро пришла.', author: 'Покупатель' }
 ];
 
-const REVIEWS = [
-  { name: 'Покупатель', city: '', text: 'Енот с пушкой — забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', material: '' },
-  { name: 'Покупатель', city: '', text: 'Злой кот с ножом — всё устраивает, спасибо!', material: '' },
-  { name: 'Заказчик', city: '', text: 'Дракон — это первая печать под заказ. Заказчик отзыв не оставил.', material: '' },
-  { name: 'Покупатель', city: '', text: 'Жаба — взял попробовать, очень понравилось, дёшево.', material: '' },
-  { name: 'Покупатель', city: '', text: 'Капибара как всегда на чилле. Гладенькая, милая, поставил на стол — глаз радует! Быстро пришла.', material: '' }
-];
+const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
+  name: w.author || 'Покупатель',
+  city: '',
+  text: w.title + ' — ' + w.review,
+  material: ''
+}));
 
 (function () {
   const GALLERY_DIR = 'images/gallery';
@@ -43,7 +47,9 @@ const REVIEWS = [
     return list.filter((w) => w && w.src).map((w) => ({
       src: w.src,
       title: w.title || prettyName(w.src.split('/').pop()),
-      meta: w.meta || ''
+      meta: w.meta || '',
+      review: w.review || '',
+      author: w.author || ''
     }));
   }
 
@@ -56,6 +62,11 @@ const REVIEWS = [
       '<span class="work-photo"><img src="' + w.src + '" alt="' + w.title + ' — 3D-печать" loading="lazy"></span>' +
       '<span class="work-caption"><span class="work-title">' + w.title + '</span>' +
       (w.meta ? '<span class="work-meta">' + w.meta + '</span>' : '') +
+      (w.review
+        ? '<span class="work-review"><span class="work-review-text">' + w.review + '</span>' +
+          (w.author ? '<span class="work-review-author">' + w.author + '</span>' : '') +
+          '</span>'
+        : '') +
       '</span>';
     card.addEventListener('click', () => openLightbox(w));
     return card;

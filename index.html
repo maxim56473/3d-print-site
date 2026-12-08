@@ -220,6 +220,10 @@
   .work-caption { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 3px; }
   .work-title { font-weight: 700; font-size: 0.95rem; }
   .work-meta { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .work-review { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 0.82rem; line-height: 1.55; color: #b9c2d2; }
+  .work-review-text::before { content: '«'; color: var(--accent); }
+  .work-review-text::after { content: '»'; color: var(--accent); }
+  .work-review-author { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: var(--accent); }
   .work-empty { border: 1px dashed rgba(255,255,255,0.12); border-radius: 16px; aspect-ratio: 1 / 1; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: var(--muted-2); font-size: 0.8rem; text-align: center; padding: 20px; background: rgba(255,255,255,0.01); }
   .work-empty-icon { font-size: 1.8rem; opacity: 0.5; }
   .gallery-more { text-align: center; margin-top: 30px; }
@@ -432,15 +436,6 @@
   <div class="gallery-more reveal" data-gallery-more>
     <a href="gallery.html" class="gallery-more-btn">Смотреть все работы →</a>
   </div>
-</section>
-
-<!-- ОТЗЫВЫ -->
-<section class="section container" id="reviews">
-  <div class="reveal">
-    <h2 class="section-title">Что говорят <span style="color: var(--accent);">клиенты</span></h2>
-    <p class="section-sub">Только реальные заказы — без выдуманных отзывов.</p>
-  </div>
-  <div class="reviews-grid reveal" data-reviews></div>
 </section>
 
 <!-- КАК ЭТО РАБОТАЕТ -->
@@ -886,6 +881,6 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 
-<script src="gallery.js?v=4"></script>
+<script src="gallery.js?v=5"></script>
 </body>
 </html>
