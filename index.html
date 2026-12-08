@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>3D LAB · Инженерная печать премиум-класса</title>
+<meta name="description" content="Печатаем детали, которые работают. От миниатюр 0.2 мм до габаритов 256×256×256 мм.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+<style>
+  :root {
+    --bg: #030406;
+    --text: #ffffff;
+    --muted: #8a93a6;
+    --muted-2: #5c6474;
+    --accent: #00e0a4;
+    --accent-2: #00b3ff;
+    --grad: linear-gradient(135deg, #00e0a4 0%, #00b3ff 100%);
+    --grad-text: linear-gradient(90deg, #00e0a4, #00b3ff, #00e0a4);
+    --font-display: 'Unbounded', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+  #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: 0.4; }
+  .bg-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, transparent 0%, #030406 80%); z-index: 1; pointer-events: none; }
+
+  .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 max(24px, 5vw); position: relative; z-index: 2; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 20px 0; transition: 0.4s; }
+  nav.scrolled { background: rgba(3,4,6,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 14px 0; }
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+  .logo { font-family: var(--font-display); font-size: 1.1rem; display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--grad); display: grid; place-items: center; font-size: 1rem; box-shadow: 0 0 20px rgba(0,224,164,0.4); animation: glow 2s ease-in-out infinite alternate; }
+  @keyframes glow { from { box-shadow: 0 0 15px rgba(0,224,164,0.3); } to { box-shadow: 0 0 30px rgba(0,224,164,0.7); } }
+  .nav-cta { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px 24px; border-radius: 100px; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: 0.3s; backdrop-filter: blur(10px); white-space: nowrap; }
+  .nav-cta:hover { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 20px rgba(0,224,164,0.4); }
+
+  /* HERO */
+  .hero { padding: 160px 0 60px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .hero-content { flex: 1; max-width: 600px; }
+  .hero h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.5rem); line-height: 1.05; font-weight: 800; margin-bottom: 24px; letter-spacing: -0.03em; }
+  .hero h1 .grad { background: var(--grad-text); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shine 4s linear infinite; display: inline-block; }
+  @keyframes shine { to { background-position: 200% center; } }
+  
+  .typing-wrap { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--muted); margin-bottom: 40px; font-weight: 500; min-height: 2em; }
+  .typing-text { color: var(--accent); font-weight: 700; }
+  .cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--accent); margin-left: 3px; vertical-align: middle; animation: blink 0.8s infinite; }
+  @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+  
+  .btn-hero { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #000; padding: 18px 40px; border-radius: 100px; font-size: clamp(0.95rem, 2vw, 1.05rem); font-weight: 800; text-decoration: none; transition: 0.3s; box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+  .btn-hero:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(0,224,164,0.4); background: var(--grad); }
+
+  .model-container { flex: 1; height: 500px; position: relative; background: radial-gradient(circle at center, rgba(0,224,164,0.05), transparent 70%); border-radius: 30px; overflow: hidden; }
+  .model-container::after { content: ''; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 60px; height: 3px; background: var(--grad); border-radius: 3px; box-shadow: 0 0 20px var(--accent); opacity: 0.5; }
+  #hero-canvas { width: 100%; height: 100%; display: block; }
+
+  /* БЕГУЩАЯ СТРОКА */
+  .marquee { margin: 60px 0; padding: 20px 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); overflow: hidden; display: flex; white-space: nowrap; background: linear-gradient(90deg, transparent, rgba(0,224,164,0.03), transparent); }
+  .marquee-track { display: flex; gap: 60px; animation: marquee 25s linear infinite; padding-right: 60px; }
+  .marquee-track span { font-family: var(--font-display); font-size: clamp(0.9rem, 2vw, 1.1rem); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; display: flex; align-items: center; gap: 60px; }
+  .marquee-track span::after { content: '✦'; color: var(--accent); font-size: 1.2rem; animation: rotate 3s linear infinite; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  /* АДАПТИВНАЯ СЕТКА (3 -> 2 -> 1) */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+
+  /* ОБЩИЕ СЕКЦИИ */
+  .section { padding: 80px 0; }
+  .section-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 16px; text-align: center; }
+  .section-sub { color: var(--muted); text-align: center; margin-bottom: 50px; font-size: clamp(0.95rem, 2vw, 1.1rem); }
+
+  /* СТАТИСТИКА */
+  .stat-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; padding: 40px 20px; text-align: center; transition: 0.4s; }
+  .stat-card:hover { border-color: rgba(0,224,164,0.3); transform: translateY(-5px); background: rgba(255,255,255,0.03); }
+  .stat-value { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; background: var(--grad-text); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; line-height: 1.1; margin-bottom: 8px; }
+  .stat-suffix { font-size: clamp(1rem, 2vw, 1.5rem); }
+  .stat-label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+  /* ЧТО ПЕЧАТАЕМ */
+  .use-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 30px; transition: 0.4s; }
+  .use-card:hover { border-color: rgba(0,224,164,0.3); transform: translateY(-5px); background: rgba(255,255,255,0.04); }
+  .use-icon { font-size: 2rem; margin-bottom: 15px; }
+  .use-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .use-desc { color: var(--muted); font-size: 0.9rem; }
+
+  .use-card.all-in { grid-column: span 3; background: linear-gradient(135deg, rgba(0,224,164,0.05) 0%, rgba(0,179,255,0.05) 100%); border: 1px solid rgba(0,224,164,0.2); display: flex; align-items: center; gap: 20px; padding: 30px 40px; flex-wrap: wrap; }
+  .use-card.all-in .use-icon { font-size: 3rem; margin-bottom: 0; }
+  .use-card.all-in .use-title { font-size: 1.3rem; margin-bottom: 5px; }
+  .use-card.all-in .use-desc { max-width: 600px; }
+
+  /* ПАЛИТРА МАТЕРИАЛОВ (НОВЫЙ БЛОК) */
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+  .palette-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; transition: 0.4s; }
+  .palette-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,224,164,0.1); }
+  .palette-img-wrap { width: 100%; height: 160px; background: #111; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .palette-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+  .palette-card:hover .palette-img-wrap img { transform: scale(1.1); }
+  .palette-fallback { font-size: 3rem; color: var(--accent); opacity: 0.3; }
+  .palette-info { padding: 15px; text-align: center; }
+  .palette-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .palette-type { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* КЕЙСЫ */
+  .case-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 30px; transition: 0.4s; display: flex; flex-direction: column; }
+  .case-card:hover { border-color: rgba(0,224,164,0.3); transform: translateY(-5px); background: rgba(255,255,255,0.04); }
+  .case-tag { color: var(--accent); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+  .case-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+  .case-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; flex-grow: 1; }
+  .case-result { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; font-size: 0.85rem; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .case-result::before { content: '✓'; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,224,164,0.15); font-size: 0.8rem; }
+
+  /* ШАГИ */
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+  .step-card { text-align: center; }
+  .step-num { width: 50px; height: 50px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-size: 1.3rem; font-weight: 800; margin: 0 auto 15px; box-shadow: 0 0 20px rgba(0,224,164,0.2); }
+  .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 5px; }
+  .step-desc { color: var(--muted); font-size: 0.85rem; }
+  .steps-grid::before { content: ''; position: absolute; top: 25px; left: 10%; right: 10%; height: 2px; background: rgba(255,255,255,0.1); z-index: 0; }
+
+  /* СРАВНЕНИЕ */
+  .compare-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; padding: 30px; }
+  .compare-box.bad { border-top: 2px solid #ff4d4d; }
+  .compare-box.good { border-top: 2px solid var(--accent); background: linear-gradient(180deg, rgba(0,224,164,0.05), transparent); }
+  .compare-header { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; text-transform: uppercase; }
+  .compare-box.bad .compare-header { color: #ff4d4d; }
+  .compare-box.good .compare-header { color: var(--accent); }
+  .compare-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .compare-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.95rem; }
+  .compare-box.bad .compare-list li::before { content: '✕'; color: #ff4d4d; font-weight: bold; }
+  .compare-box.good .compare-list li::before { content: '✓'; color: var(--accent); font-weight: bold; }
+
+  /* ОТЗЫВЫ */
+  .review-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; padding: 30px; position: relative; }
+  .review-stars { color: #ffd700; font-size: 1rem; margin-bottom: 15px; letter-spacing: 2px; }
+  .review-text { font-size: 0.95rem; color: var(--text); margin-bottom: 20px; font-style: italic; line-height: 1.7; }
+  .review-author { display: flex; align-items: center; gap: 12px; }
+  .review-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; font-weight: 800; color: #000; flex-shrink: 0; }
+  .review-name { font-weight: 700; font-size: 0.9rem; }
+  .review-role { font-size: 0.8rem; color: var(--muted); }
+
+  /* ГАРАНТИИ */
+  .guarantee-card { background: linear-gradient(180deg, rgba(0,224,164,0.05), transparent); border: 1px solid rgba(0,224,164,0.2); border-radius: 24px; padding: 30px; text-align: center; }
+  .guarantee-icon { font-size: 2.5rem; margin-bottom: 15px; }
+  .guarantee-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+  .guarantee-desc { color: var(--muted); font-size: 0.9rem; }
+
+  /* ФОРМА */
+  .form-wrap { max-width: 640px; margin: 0 auto; text-align: center; }
+  form { background: linear-gradient(180deg, rgba(20, 24, 34, 0.8), rgba(10, 12, 18, 0.9)); border: 1px solid rgba(255,255,255,0.08); padding: 40px; border-radius: 28px; text-align: left; backdrop-filter: blur(30px); box-shadow: 0 30px 80px rgba(0,0,0,0.8); position: relative; }
+  form::before { content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 2px; background: var(--grad); box-shadow: 0 0 20px var(--accent); border-radius: 0 0 10px 10px; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+  .field label .req { color: var(--accent); }
+  input[type=text], textarea { width: 100%; padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; color: #fff; font-size: 1rem; font-family: inherit; transition: 0.3s; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.5); box-shadow: 0 0 0 4px rgba(0,224,164,0.15); }
+  textarea { resize: vertical; min-height: 90px; }
+  .material-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .material-radio { cursor: pointer; }
+  .material-radio input { position: absolute; opacity: 0; }
+  .radio-custom { display: block; text-align: center; padding: 12px 5px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; font-size: 0.85rem; font-weight: 600; color: var(--muted); transition: 0.3s; }
+  .material-radio input:checked + .radio-custom { background: rgba(0,224,164,0.1); border-color: var(--accent); color: var(--accent); }
+  button.submit { width: 100%; padding: 18px; margin-top: 10px; background: var(--grad); color: #000; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+  button.submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,224,164,0.4); }
+  .success-animation { display: flex; flex-direction: column; align-items: center; padding: 10px 0; animation: fadeInUp 0.5s forwards; }
+  @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+  .checkmark { width: 50px; height: 50px; stroke: var(--accent); stroke-width: 2; fill: none; margin-bottom: 10px; }
+  .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: stroke 0.6s forwards; }
+  .checkmark__check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s 0.6s forwards; }
+  @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+  .success-text { color: var(--accent); font-weight: 800; font-size: 1.1rem; }
+  .success-sub { color: var(--muted); font-size: 0.85rem; }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 30px 0; text-align: center; color: var(--muted); font-size: 0.85rem; position: relative; z-index: 2; }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* =========================================
+     МЕДИА-ЗАПРОСЫ (АДАПТИВНОСТЬ)
+     ========================================= */
+  @media (max-width: 1024px) {
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 30px; }
+    .steps-grid::before { display: none; }
+    .use-card.all-in { grid-column: span 2; }
+  }
+
+  @media (max-width: 768px) {
+    .hero { flex-direction: column; padding: 120px 0 40px; text-align: center; gap: 30px; }
+    .model-container { width: 100%; height: 300px; }
+    .grid-3, .grid-2, .steps-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr; }
+    .use-card.all-in { grid-column: span 1; flex-direction: column; text-align: center; padding: 25px; }
+    .compare-box { padding: 20px; }
+    form { padding: 25px 20px; }
+    .material-options { grid-template-columns: 1fr; }
+    .nav-cta { padding: 8px 16px; font-size: 0.75rem; }
+    .section { padding: 50px 0; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-overlay"></div>
+
+<nav id="nav">
+  <div class="container nav-inner">
+    <div class="logo"><div class="logo-mark">🖨️</div>3D LAB</div>
+    <a href="#order" class="nav-cta">Оставить заявку</a>
+  </div>
+</nav>
+
+<header class="hero container">
+  <div class="hero-content reveal">
+    <h1>Печатаем <span class="grad">то, что нужно.</span><br>Идеально.</h1>
+    <div class="typing-wrap">Создаём <span class="typing-text" id="typing"></span><span class="cursor"></span></div>
+    <a href="#order" class="btn-hero">Обсудить проект →</a>
+  </div>
+  <div class="model-container reveal">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+</header>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Точность 0.2 мм</span>
+    <span>Габариты 256×256×256</span>
+    <span>Срок от 24 часов</span>
+    <span>Премиум-финиш</span>
+    <span>Точность 0.2 мм</span>
+    <span>Габариты 256×256×256</span>
+    <span>Срок от 24 часов</span>
+    <span>Премиум-финиш</span>
+  </div>
+</div>
+
+<!-- СТАТИСТИКА -->
+<section class="section container" style="padding-top: 0;">
+  <div class="grid-3">
+    <div class="stat-card reveal">
+      <div class="stat-value"><span data-count="0.2" data-decimal="1">0</span><span class="stat-suffix"> мм</span></div>
+      <div class="stat-label">Минимальная точность</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-value"><span data-count="256">0</span><span class="stat-suffix"> мм³</span></div>
+      <div class="stat-label">Максимальный габарит</div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-value"><span data-count="24">0</span><span class="stat-suffix"> ч</span></div>
+      <div class="stat-label">Быстрый старт печати</div>
+    </div>
+  </div>
+</section>
+
+<!-- ЧТО МЫ МОЖЕМ НАПЕЧАТАТЬ -->
+<section class="section container">
+  <div class="reveal">
+    <h2 class="section-title">Всё, что можно <span style="color: var(--accent);">спроектировать</span></h2>
+    <p class="section-sub">Мы не ограничены шаблонами. Если это можно напечатать — мы это сделаем.</p>
+  </div>
+  <div class="grid-3">
+    <div class="use-card reveal">
+      <div class="use-icon">🔧</div>
+      <div class="use-title">Инженерные узлы</div>
+      <div class="use-desc">Сложные механизмы, редукторы, корпуса и функциональные прототипы с точной посадкой.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🧩</div>
+      <div class="use-title">Нестандартные решения</div>
+      <div class="use-desc">Детали, которых нет в каталогах. Восстановление по образцу или создание с нуля.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🏠</div>
+      <div class="use-title">Бытовые и умные вещи</div>
+      <div class="use-desc">Органайзеры, крепления, элементы умного дома и адаптеры для любой техники.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🎨</div>
+      <div class="use-title">Авторский дизайн</div>
+      <div class="use-desc">Эксклюзивный декор, арт-объекты и персонализированные подарки с высокой детализацией.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🛠️</div>
+      <div class="use-title">Ремонт и восстановление</div>
+      <div class="use-desc">Редкие запчасти, утраченные крепления или сломанные элементы сложной формы.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🚀</div>
+      <div class="use-title">Прототипирование</div>
+      <div class="use-desc">Быстрая проверка гипотез, тестирование эргономики и формы перед запуском в производство.</div>
+    </div>
+    <div class="use-card all-in reveal">
+      <div class="use-icon">∞</div>
+      <div>
+        <div class="use-title">И вообще — всё, что угодно.</div>
+        <div class="use-desc">Опишите идею словами или пришлите фото/чертеж. Если это можно напечатать — мы найдем решение.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПАЛИТРА МАТЕРИАЛОВ (НОВЫЙ БЛОК) -->
+<section class="section container" id="materials">
+  <div class="reveal">
+    <h2 class="section-title">Палитра <span style="color: var(--accent);">материалов</span></h2>
+    <p class="section-sub">В наличии всегда есть популярные цвета. Остальные — под заказ.</p>
+  </div>
+  
+  <!-- Контейнер, куда скрипт будет вставлять карточки -->
+  <div class="palette-grid reveal" id="palette-container">
+    <!-- Сюда JS вставит карточки из массива ниже -->
+  </div>
+</section>
+
+<!-- КАК ЭТО РАБОТАЕТ -->
+<section class="section container">
+  <div class="reveal">
+    <h2 class="section-title">Как это <span style="color: var(--accent);">работает</span></h2>
+    <p class="section-sub">4 простых шага от идеи до готовой детали.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div class="step-title">Заявка</div>
+      <div class="step-desc">Оставляете контакт и описание.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div class="step-title">Расчет</div>
+      <div class="step-desc">Уточняю детали и стоимость.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div class="step-title">Печать</div>
+      <div class="step-desc">Печатаю на оборудовании.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">4</div>
+      <div class="step-title">Готово</div>
+      <div class="step-desc">Получаете чистую деталь.</div>
+    </div>
+  </div>
+</section>
+
+<!-- КЕЙСЫ -->
+<section class="section container">
+  <div class="reveal">
+    <h2 class="section-title">Задачи, которые мы <span style="color: var(--accent);">решаем</span></h2>
+  </div>
+  <div class="grid-3">
+    <div class="case-card reveal">
+      <span class="case-tag">Ремонт</span>
+      <div class="case-title">Шестеренка для кофемашины</div>
+      <div class="case-desc">Деталь сломалась. Мы смоделировали и напечатали замену за 1 день.</div>
+      <div class="case-result">Работает уже год</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-tag">Прототип</span>
+      <div class="case-title">Корпус для электроники</div>
+      <div class="case-desc">Прочный корпус для платы из PETG с точными посадочными местами.</div>
+      <div class="case-result">Идеальная посадка</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-tag">Декор</span>
+      <div class="case-title">Подарок на свадьбу</div>
+      <div class="case-desc">Создали персонализированную скульптуру с именами и датой.</div>
+      <div class="case-result">Сдано точно в срок</div>
+    </div>
+  </div>
+</section>
+
+<!-- СРАВНЕНИЕ -->
+<section class="section container">
+  <div class="grid-2">
+    <div class="compare-box bad reveal">
+      <div class="compare-header">Своими руками</div>
+      <ul class="compare-list">
+        <li>Тратить время на поиск модели</li>
+        <li>Разбираться в слайсерах</li>
+        <li>Купить принтер за 30 000 ₽</li>
+        <li>Исправлять «косяки»</li>
+        <li>Возиться с поддержками</li>
+      </ul>
+    </div>
+    <div class="compare-box good reveal">
+      <div class="compare-header">С 3D LAB</div>
+      <ul class="compare-list">
+        <li>Оставляете заявку за 1 минуту</li>
+        <li>Получаете деталь от 24 часов</li>
+        <li>Платите за конкретную задачу</li>
+        <li>Никаких вложений в оборудование</li>
+        <li>Деталь готова к использованию</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ОТЗЫВЫ -->
+<section class="section container">
+  <div class="reveal">
+    <h2 class="section-title">Нам <span style="color: var(--accent);">доверяют</span></h2>
+  </div>
+  <div class="grid-3">
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">«Нужна была редкая деталь. Сделали по фото за 2 дня. Работает идеально!»</p>
+      <div class="review-author">
+        <div class="review-avatar">А</div>
+        <div><div class="review-name">Алексей</div><div class="review-role">Ремонт техники</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">«Заказывал прототип корпуса. Качество печати потрясающее, слои не видно.»</p>
+      <div class="review-author">
+        <div class="review-avatar">М</div>
+        <div><div class="review-name">Мария</div><div class="review-role">Разработчик</div></div>
+      </div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">«Сделали партию креплений. Прочные, точные размеры. Обращусь еще.»</p>
+      <div class="review-author">
+        <div class="review-avatar">Д</div>
+        <div><div class="review-name">Дмитрий</div><div class="review-role">Мастерская</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГАРАНТИИ -->
+<section class="section container">
+  <div class="grid-3">
+    <div class="guarantee-card reveal">
+      <div class="guarantee-icon">🛡️</div>
+      <div class="guarantee-title">Без брака</div>
+      <div class="guarantee-desc">Если деталь сломается при монтаже — перепечатаю бесплатно.</div>
+    </div>
+    <div class="guarantee-card reveal">
+      <div class="guarantee-icon">💰</div>
+      <div class="guarantee-title">Фиксированная цена</div>
+      <div class="guarantee-desc">Называю цену заранее, без скрытых доплат.</div>
+    </div>
+    <div class="guarantee-card reveal">
+      <div class="guarantee-icon">📦</div>
+      <div class="guarantee-title">Аккуратно</div>
+      <div class="guarantee-desc">Убираю поддержки, шлифую края. Готово к использованию.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ФОРМА -->
+<section class="section container" id="order">
+  <div class="form-wrap">
+    <h2 class="section-title reveal">Готовы к запуску?</h2>
+    <p class="section-sub reveal">Оставьте контакты — свяжусь, уточню детали и назову стоимость.</p>
+    
+    <form id="orderForm" class="reveal">
+      <div class="field">
+        <label>Материал</label>
+        <div class="material-options">
+          <label class="material-radio">
+            <input type="radio" name="material" value="PLA" checked>
+            <span class="radio-custom">PLA (декор)</span>
+          </label>
+          <label class="material-radio">
+            <input type="radio" name="material" value="PETG">
+            <span class="radio-custom">PETG (прочный)</span>
+          </label>
+          <label class="material-radio">
+            <input type="radio" name="material" value="Не знаю">
+            <span class="radio-custom">Не знаю</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Ваше имя <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="Как к вам обращаться" required>
+      </div>
+
+      <div class="field">
+        <label for="contact">Контактные данные <span class="req">*</span></label>
+        <input type="text" id="contact" name="contact" placeholder="Telegram, телефон, почта" required>
+      </div>
+
+      <div class="field">
+        <label for="comment">Что нужно напечатать?</label>
+        <textarea id="comment" name="comment" rows="3" placeholder="Опишите деталь или вставьте ссылку на модель"></textarea>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">Отправить заявку</button>
+      <p style="margin-top: 15px; font-size: 0.75rem; color: var(--muted-2); text-align: center;">Нажимая кнопку, вы соглашаетесь на обработку данных.</p>
+      <div id="formStatus" class="status"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    © <span id="year">2026</span> 3D Print Lab · Инженерная 3D-печать
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// 1. ГОД
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// 2. ФОН
+const bgCanvas = document.querySelector('#bg-canvas');
+const bgScene = new THREE.Scene();
+const bgCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+bgRenderer.setSize(window.innerWidth, window.innerHeight);
+bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const bgGeo = new THREE.IcosahedronGeometry(4, 1);
+const bgMat = new THREE.MeshBasicMaterial({ color: 0x00e0a4, wireframe: true, transparent: true, opacity: 0.12 });
+const bgMesh = new THREE.Mesh(bgGeo, bgMat);
+bgScene.add(bgMesh);
+bgCamera.position.z = 8;
+
+function animateBg() {
+  requestAnimationFrame(animateBg);
+  bgMesh.rotation.x += 0.0008;
+  bgMesh.rotation.y += 0.0012;
+  bgRenderer.render(bgScene, bgCamera);
+}
+animateBg();
+
+window.addEventListener('resize', () => {
+  bgCamera.aspect = window.innerWidth / window.innerHeight;
+  bgCamera.updateProjectionMatrix();
+  bgRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 3. HERO МОДЕЛЬ
+const heroCanvas = document.querySelector('#hero-canvas');
+const container = heroCanvas.parentElement;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas: heroCanvas, alpha: true, antialias: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+const pointLight = new THREE.PointLight(0x00e0a4, 3, 100);
+pointLight.position.set(5, 5, 5);
+scene.add(pointLight);
+const pointLight2 = new THREE.PointLight(0x00b3ff, 3, 100);
+pointLight2.position.set(-5, -5, 5);
+scene.add(pointLight2);
+
+const geo = new THREE.TorusKnotGeometry(1.4, 0.45, 200, 32);
+const mat = new THREE.MeshStandardMaterial({ color: 0x00e0a4, metalness: 0.9, roughness: 0.15 });
+const mesh = new THREE.Mesh(geo, mat);
+scene.add(mesh);
+
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x00b3ff, wireframe: true, transparent: true, opacity: 0.2 });
+const wireMesh = new THREE.Mesh(geo, wireMat);
+mesh.add(wireMesh);
+
+camera.position.z = 5;
+
+const clock = new THREE.Clock();
+function animateHero() {
+  requestAnimationFrame(animateHero);
+  const t = clock.getElapsedTime();
+  mesh.rotation.x = t * 0.2;
+  mesh.rotation.y = t * 0.3;
+  mesh.rotation.z = Math.sin(t * 0.5) * 0.1;
+  renderer.render(scene, camera);
+}
+animateHero();
+
+window.addEventListener('resize', () => {
+  if(container.clientWidth) {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  }
+});
+
+// 4. ТЕКСТ-ПЕЧАТЬ
+const words = ['прототипы', 'запчасти', 'декор', 'механизмы', 'детали'];
+const typingEl = document.getElementById('typing');
+let wordIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+
+function typeLoop() {
+  const currentWord = words[wordIndex];
+  if (isDeleting) {
+    typingEl.textContent = currentWord.substring(0, charIndex - 1);
+    charIndex--;
+  } else {
+    typingEl.textContent = currentWord.substring(0, charIndex + 1);
+    charIndex++;
+  }
+  let delay = isDeleting ? 50 : 100;
+  if (!isDeleting && charIndex === currentWord.length) {
+    delay = 2000; isDeleting = true;
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false; wordIndex = (wordIndex + 1) % words.length; delay = 500;
+  }
+  setTimeout(typeLoop, delay);
+}
+typeLoop();
+
+// 5. ОЖИВАЮЩИЕ ЦИФРЫ
+const counters = document.querySelectorAll('[data-count]');
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseFloat(el.dataset.count);
+      const decimal = parseInt(el.dataset.decimal || 0);
+      const duration = 1500;
+      const startTime = performance.now();
+      function update(currentTime) {
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = target * eased;
+        el.textContent = value.toFixed(decimal);
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target.toFixed(decimal);
+      }
+      requestAnimationFrame(update);
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+
+// 6. REVEAL ON SCROLL
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => revealObserver.observe(el));
+
+// 7. NAVBAR
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// ==========================================
+// 8. ГЕНЕРАЦИЯ ПАЛИТРЫ МАТЕРИАЛОВ (ИЗ МАССИВА)
+// ==========================================
+// ВОТ ЗДЕСЬ ТЫ ДОБАВЛЯЕШЬ НОВЫЕ ФОТО ПЛАСТИКА
+// Просто создай папку images в корне сайта и кидай туда файлы.
+// В поле "img" пиши: 'images/название_файла.jpg'
+const materialsData = [
+  { name: 'Черный', type: 'PLA · Матовый', img: 'images/pla-black.jpg' },
+  { name: 'Белый', type: 'PLA · Глянцевый', img: 'images/pla-white.jpg' },
+  { name: 'Красный', type: 'PETG · Прочный', img: 'images/petg-red.jpg' },
+  { name: 'Синий', type: 'PETG · Прозрачный', img: 'images/petg-blue.jpg' },
+  { name: 'Зеленый', type: 'PLA · Неоновый', img: 'images/pla-green.jpg' }
+];
+
+const paletteContainer = document.getElementById('palette-container');
+
+materialsData.forEach(mat => {
+  const card = document.createElement('div');
+  card.className = 'palette-card';
+  
+  // Если картинки нет (404), показываем заглушку
+  card.innerHTML = `
+    <div class="palette-img-wrap">
+      <img src="${mat.img}" alt="${mat.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="palette-fallback" style="display:none;">🧵</span>
+    </div>
+    <div class="palette-info">
+      <div class="palette-name">${mat.name}</div>
+      <div class="palette-type">${mat.type}</div>
+    </div>
+  `;
+  paletteContainer.appendChild(card);
+});
+
+// ==========================================
+// 9. ФОРМА + АНИМАЦИЯ ГАЛОЧКИ
+// ==========================================
+const form = document.getElementById('orderForm');
+const submitBtn = document.getElementById('submitBtn');
+const status = document.getElementById('formStatus');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Отправка...';
+  status.innerHTML = ''; 
+  status.className = 'status';
+  
+  const formData = new FormData(form);
+  const data = {
+    name: formData.get('name').trim(),
+    contact: formData.get('contact').trim(),
+    material: formData.get('material'),
+    comment: formData.get('comment').trim()
+  };
+
+  // Отправка заявки в Google Таблицу (Apps Script Web App)
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz0brlK1LkUrDcjQ88-oPufVNr6Iel87QnhKwGOfxKCatp53atxi4V2OjE_BlIOSqZ3fw/exec';
+
+  if (!data.name || !data.contact) {
+    status.textContent = 'Пожалуйста, заполните имя и контакт.';
+    status.className = 'status error';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить заявку';
+    return;
+  }
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      // text/plain — чтобы браузер не отправлял preflight-запрос (Apps Script его не обрабатывает)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+
+    if (!result.ok) throw new Error(result.error || 'Ошибка отправки');
+
+    status.innerHTML = `
+      <div class="success-animation">
+        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+        <span class="success-text">Заявка отправлена!</span>
+        <span class="success-sub">Свяжусь с вами в ближайшее время</span>
+      </div>
+    `;
+    form.reset();
+  } catch (err) {
+    status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз.';
+    status.className = 'status error';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить заявку';
+  }
+});
+</script>
+</body>
+</html>
