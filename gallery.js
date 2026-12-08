@@ -80,6 +80,7 @@ const REVIEWS = [
       document.querySelectorAll('[data-gallery-more]').forEach((el) => {
         el.style.display = list.length > 8 ? '' : 'none';
       });
+      renderNav(list);
     };
 
     const base = normalize(WORKS);
@@ -98,6 +99,91 @@ const REVIEWS = [
         if (extra.length) apply(base.concat(extra));
       })
       .catch(() => {});
+  }
+
+  function renderNav(list) {
+    const reviewsList = (REVIEWS || []).filter((r) => r && r.text);
+
+    document.querySelectorAll('[data-count-works]').forEach((el) => {
+      el.textContent = list.length ? String(list.length) : '';
+    });
+    document.querySelectorAll('[data-count-reviews]').forEach((el) => {
+      el.textContent = reviewsList.length ? String(reviewsList.length) : '';
+    });
+
+    const thumbs = document.querySelector('[data-nav-works]');
+    if (thumbs) {
+      thumbs.innerHTML = '';
+      const recent = list.slice(0, 3);
+      if (!recent.length) {
+        for (let i = 0; i < 3; i++) {
+          const ph = document.createElement('div');
+          ph.className = 'nav-thumb-empty';
+          ph.textContent = '📷';
+          thumbs.appendChild(ph);
+        }
+      } else {
+        recent.forEach((w) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'nav-thumb';
+          b.title = w.title;
+          b.innerHTML = '<img src="' + w.src + '" alt="' + w.title + '" loading="lazy">';
+          b.addEventListener('click', () => openLightbox(w));
+          thumbs.appendChild(b);
+        });
+      }
+    }
+
+    const revBox = document.querySelector('[data-nav-reviews]');
+    if (revBox) {
+      revBox.innerHTML = reviewsList.length
+        ? reviewsList
+            .slice(0, 2)
+            .map(
+              (r) =>
+                '<div class="nav-review">' +
+                r.text +
+                '<b>' + [r.name, r.city].filter(Boolean).join(' · ') + '</b></div>'
+            )
+            .join('')
+        : '<div class="nav-empty">Пока нет отзывов — появятся после первых заказов</div>';
+    }
+  }
+
+  function initNav() {
+    const drops = Array.from(document.querySelectorAll('.nav-drop'));
+    if (!drops.length) return;
+
+    drops.forEach((d) => {
+      const btn = d.querySelector('.nav-link');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (window.innerWidth <= 900) {
+          window.location.href = d.getAttribute('data-drop') === 'reviews'
+            ? 'gallery.html#reviews'
+            : 'gallery.html';
+          return;
+        }
+        const wasOpen = d.classList.contains('open');
+        drops.forEach((x) => {
+          x.classList.remove('open');
+          x.querySelector('.nav-link').setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          d.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-drop')) drops.forEach((x) => x.classList.remove('open'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') drops.forEach((x) => x.classList.remove('open'));
+    });
   }
 
   function reviewCard(r) {
@@ -165,10 +251,12 @@ const REVIEWS = [
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
+      initNav();
       renderGallery();
       renderReviews();
     });
   } else {
+    initNav();
     renderGallery();
     renderReviews();
   }
