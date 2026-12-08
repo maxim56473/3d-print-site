@@ -10,11 +10,19 @@
    ========================================================== */
 
 const WORKS = [
-  // пример: { src: 'images/gallery/drakon-petg.jpg', title: 'Дракон', meta: 'PETG · 6 ч' }
+  { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'Фигурка' },
+  { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'Фигурка' },
+  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'Первая печать под заказ' },
+  { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'Фигурка' },
+  { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'Фигурка' }
 ];
 
 const REVIEWS = [
-  // пример: { name: 'Виталий', city: 'Кольцово', text: 'Напечатали хрюшку...', material: 'PLA' }
+  { name: 'Покупатель', city: '', text: 'Енот с пушкой — забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', material: '' },
+  { name: 'Покупатель', city: '', text: 'Злой кот с ножом — всё устраивает, спасибо!', material: '' },
+  { name: 'Покупатель', city: '', text: 'Дракон — это первая печать под заказ. Отзыв не оставлен.', material: '' },
+  { name: 'Покупатель', city: '', text: 'Жаба — взял попробовать, очень понравилось, дёшево.', material: '' },
+  { name: 'Покупатель', city: '', text: 'Капибара как всегда на чилле. Гладенькая, милая, поставил на стол — глаз радует! Быстро пришла.', material: '' }
 ];
 
 (function () {
