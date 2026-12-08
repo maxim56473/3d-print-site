@@ -53,7 +53,7 @@ const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
     }));
   }
 
-  function workCard(w) {
+  function workCard(w, list) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'work-card';
@@ -68,7 +68,7 @@ const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
           '</span>'
         : '') +
       '</span>';
-    card.addEventListener('click', () => openLightbox(w));
+    card.addEventListener('click', () => openLightbox(w, list));
     return card;
   }
 
@@ -94,7 +94,7 @@ const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
           for (let i = 0; i < slots; i++) grid.appendChild(emptyWorkSlot());
           return;
         }
-        items.forEach((w) => grid.appendChild(workCard(w)));
+        items.forEach((w) => grid.appendChild(workCard(w, items)));
       });
       document.querySelectorAll('[data-gallery-more]').forEach((el) => {
         el.style.display = list.length > 8 ? '' : 'none';
@@ -193,30 +193,81 @@ const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
 
   // ---------- лайтбокс ----------
   let lb = null;
+  let lbList = [];
+  let lbIndex = 0;
+
   function buildLightbox() {
     lb = document.createElement('div');
     lb.className = 'lightbox';
     lb.innerHTML =
+      '<button type="button" class="lightbox-nav lightbox-prev" aria-label="Предыдущая работа">‹</button>' +
       '<div class="lightbox-inner">' +
       '<img alt="">' +
       '<div class="lightbox-caption"><span class="lb-title"></span><span class="lb-meta"></span></div>' +
       '</div>' +
-      '<button type="button" class="lightbox-close" aria-label="Закрыть">✕</button>';
+      '<button type="button" class="lightbox-nav lightbox-next" aria-label="Следующая работа">›</button>' +
+      '<button type="button" class="lightbox-close" aria-label="Закрыть">✕</button>' +
+      '<div class="lightbox-counter" aria-live="polite"></div>';
+
     lb.addEventListener('click', (e) => {
       if (e.target === lb || e.target.classList.contains('lightbox-close')) closeLightbox();
+      if (e.target.classList.contains('lightbox-prev')) stepLightbox(-1);
+      if (e.target.classList.contains('lightbox-next')) stepLightbox(1);
     });
+
+    // свайп
+    let sx = 0, sy = 0, moved = false;
+    lb.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      moved = false;
+    }, { passive: true });
+    lb.addEventListener('touchmove', () => { moved = true; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      if (!moved || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
     document.body.appendChild(lb);
     document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
       if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
     });
   }
 
-  function openLightbox(w) {
-    if (!lb) buildLightbox();
-    lb.querySelector('img').src = w.src;
-    lb.querySelector('img').alt = w.title + ' — 3D-печать';
+  function paintLightbox() {
+    const w = lbList[lbIndex];
+    if (!w) return;
+    const img = lb.querySelector('img');
+    img.src = w.src;
+    img.alt = w.title + ' — 3D-печать';
     lb.querySelector('.lb-title').textContent = w.title;
     lb.querySelector('.lb-meta').textContent = w.meta || '';
+
+    const multi = lbList.length > 1;
+    lb.querySelector('.lightbox-prev').style.display = multi ? '' : 'none';
+    lb.querySelector('.lightbox-next').style.display = multi ? '' : 'none';
+    lb.querySelector('.lightbox-counter').textContent = multi ? (lbIndex + 1) + ' / ' + lbList.length : '';
+  }
+
+  function stepLightbox(dir) {
+    if (lbList.length < 2) return;
+    lbIndex = (lbIndex + dir + lbList.length) % lbList.length;
+    paintLightbox();
+  }
+
+  function openLightbox(w, list) {
+    if (!lb) buildLightbox();
+    const source = Array.isArray(list) && list.length ? list : lbList;
+    const idx = source.findIndex((x) => x.src === w.src);
+    lbList = source.length ? source : [w];
+    lbIndex = idx >= 0 ? idx : 0;
+    paintLightbox();
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   }

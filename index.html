@@ -255,6 +255,16 @@
   .lb-meta { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
   .lightbox-close { position: absolute; top: 20px; right: 24px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; font-size: 1.1rem; cursor: pointer; transition: 0.3s; }
   .lightbox-close:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+  .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; transition: 0.3s; display: grid; place-items: center; z-index: 2; }
+  .lightbox-nav:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+  .lightbox-prev { left: 24px; }
+  .lightbox-next { right: 24px; }
+  .lightbox-counter { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+  @media (max-width: 700px) {
+    .lightbox-nav { width: 44px; height: 44px; font-size: 1.6rem; }
+    .lightbox-prev { left: 8px; }
+    .lightbox-next { right: 8px; }
+  }
 
   /* СОГЛАСИЕ НА ОБРАБОТКУ ДАННЫХ */
   .consent-field { margin-bottom: 18px; padding-top: 2px; }
@@ -421,6 +431,36 @@
   <!-- Контейнер, куда скрипт будет вставлять карточки -->
   <div class="palette-grid reveal" id="palette-container">
     <!-- Сюда JS вставит карточки из массива ниже -->
+  </div>
+</section>
+
+<!-- ЧТО МОЖНО НАПЕЧАТАТЬ -->
+<section class="section container" id="can-print">
+  <div class="reveal">
+    <h2 class="section-title">Что можно <span style="color: var(--accent);">напечатать</span></h2>
+    <p class="section-sub">Не знаете, с чего начать? Вот четыре направления — самое частое.</p>
+  </div>
+  <div class="grid-4">
+    <div class="use-card reveal">
+      <div class="use-icon">🔧</div>
+      <div class="use-title">Запчасти</div>
+      <div class="use-desc">Сломанная ручка, шестерёнка, крепление, ножка от мебели, клипса для авто.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🐉</div>
+      <div class="use-title">Фигурки</div>
+      <div class="use-desc">Персонажи, животные, герои игр и фильмов. Можно свой персонаж по фото.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">📦</div>
+      <div class="use-title">Корпуса</div>
+      <div class="use-desc">Корпус для платы, датчика, Raspberry Pi, Arduino, блок питания.</div>
+    </div>
+    <div class="use-card reveal">
+      <div class="use-icon">🏠</div>
+      <div class="use-title">Декор</div>
+      <div class="use-desc">Вазы, подсвечники, подставки, органайзеры, подарки с именем.</div>
+    </div>
   </div>
 </section>
 
@@ -881,6 +921,6 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 
-<script src="gallery.js?v=5"></script>
+<script src="gallery.js?v=6"></script>
 </body>
 </html>
