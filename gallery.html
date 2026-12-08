@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Галерея работ · 3D LAB</title>
+<meta name="description" content="Реальные напечатанные работы 3D LAB: детали, фигурки, корпуса. Фото без рендеров и обработки.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://maxim56473.github.io/3d-print-site/gallery.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030406;
+    --text: #ffffff;
+    --muted: #8a93a6;
+    --muted-2: #5c6474;
+    --accent: #00e0a4;
+    --accent-2: #00b3ff;
+    --grad: linear-gradient(135deg, #00e0a4 0%, #00b3ff 100%);
+    --font-display: 'Unbounded', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 max(20px, 5vw); }
+  nav { padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+  .logo { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; font-size: 0.95rem; }
+  .back { color: var(--muted); text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.15); transition: 0.3s; }
+  .back:hover { color: var(--accent); border-color: var(--accent); }
+  main { padding: 56px 0 80px; }
+  h1 { font-family: var(--font-display); font-size: clamp(1.7rem, 4.4vw, 2.6rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .grad { color: var(--accent); }
+  .sub { color: var(--muted); font-size: clamp(0.92rem, 2vw, 1.05rem); margin-bottom: 38px; }
+
+  /* галерея */
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .work-card { padding: 0; border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); border-radius: 16px; overflow: hidden; cursor: pointer; text-align: left; transition: 0.4s; font-family: inherit; color: inherit; display: flex; flex-direction: column; }
+  .work-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,224,164,0.12); }
+  .work-photo { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #0a0c12; }
+  .work-photo img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; display: block; }
+  .work-card:hover .work-photo img { transform: scale(1.07); }
+  .work-caption { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 3px; }
+  .work-title { font-weight: 700; font-size: 0.95rem; }
+  .work-meta { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .work-empty { border: 1px dashed rgba(255,255,255,0.12); border-radius: 16px; aspect-ratio: 1 / 1; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: var(--muted-2); font-size: 0.8rem; text-align: center; padding: 20px; background: rgba(255,255,255,0.01); }
+  .work-empty-icon { font-size: 1.8rem; opacity: 0.5; }
+
+  /* отзывы */
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .review-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; transition: 0.4s; }
+  .review-card:hover { border-color: rgba(0,224,164,0.3); }
+  .review-text { color: #c8cfdc; font-size: 0.92rem; line-height: 1.65; }
+  .review-text::before { content: '«'; color: var(--accent); font-size: 1.4rem; line-height: 0; margin-right: 2px; }
+  .review-text::after { content: '»'; color: var(--accent); font-size: 1.4rem; line-height: 0; margin-left: 2px; }
+  .review-who { font-weight: 700; font-size: 0.85rem; color: var(--accent); }
+  .review-mat { font-weight: 500; color: var(--muted); }
+  .reviews-empty { grid-column: 1 / -1; text-align: center; border: 1px dashed rgba(255,255,255,0.12); border-radius: 18px; padding: 34px 24px; background: rgba(255,255,255,0.01); }
+  .reviews-empty-title { font-weight: 700; margin-bottom: 8px; }
+  .reviews-empty-sub { color: var(--muted); font-size: 0.85rem; }
+  .reviews-empty-sub a { color: var(--accent); }
+
+  /* лайтбокс */
+  .lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 30px; background: rgba(3,4,6,0.92); backdrop-filter: blur(14px); opacity: 0; visibility: hidden; transition: 0.3s; cursor: zoom-out; }
+  .lightbox.open { opacity: 1; visibility: visible; }
+  .lightbox-inner { max-width: min(1000px, 92vw); max-height: 88vh; display: flex; flex-direction: column; gap: 14px; align-items: center; cursor: default; transform: scale(0.96); transition: 0.3s; }
+  .lightbox.open .lightbox-inner { transform: scale(1); }
+  .lightbox img { max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 14px; box-shadow: 0 30px 90px rgba(0,0,0,0.8); }
+  .lightbox-caption { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .lb-title { font-family: var(--font-display); font-weight: 700; }
+  .lb-meta { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .lightbox-close { position: absolute; top: 20px; right: 24px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: #fff; font-size: 1.1rem; cursor: pointer; transition: 0.3s; }
+  .lightbox-close:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .cta { margin-top: 50px; text-align: center; }
+  .cta a { display: inline-block; background: var(--grad); color: #000; padding: 16px 40px; border-radius: 100px; font-weight: 800; text-decoration: none; transition: 0.3s; }
+  .cta a:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(0,224,164,0.4); }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 28px 0; color: var(--muted-2); font-size: 0.78rem; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+  h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 1.8rem); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .block + .block { margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">🖨️</span>3D LAB</a>
+    <a href="index.html" class="back">← На главную</a>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <div class="block">
+      <h1>Галерея <span class="grad">работ</span></h1>
+      <p class="sub">Только то, что реально напечатано. Нажмите на фото, чтобы увеличить.</p>
+      <div class="work-grid" data-gallery></div>
+    </div>
+
+    <div class="block">
+      <h2>Отзывы</h2>
+      <p class="sub">Пишут те, кому уже печатали. Без выдуманных историй.</p>
+      <div class="reviews-grid" data-reviews></div>
+    </div>
+
+    <div class="cta">
+      <a href="index.html#order">Хочу так же →</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    © 2026 3D LAB · Инженерная 3D-печать · <a href="index.html">На главную</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="oferta.html">Условия оказания услуг</a>
+  </div>
+</footer>
+
+<script src="gallery.js"></script>
+</body>
+</html>
