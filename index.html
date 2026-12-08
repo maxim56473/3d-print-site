@@ -53,7 +53,7 @@
   .nav-cta:hover { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 20px rgba(0,224,164,0.4); }
   .nav-right { display: flex; align-items: center; gap: 22px; }
   .nav-drop { position: relative; }
-  .nav-link { display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; padding: 8px 4px; cursor: pointer; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 600; transition: 0.3s; }
+  .nav-link { display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; padding: 8px 4px; cursor: pointer; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 600; transition: 0.3s; text-decoration: none; }
   .nav-link:hover { color: var(--accent); }
   .nav-count { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 6px; border-radius: 100px; background: rgba(0,224,164,0.12); border: 1px solid rgba(0,224,164,0.35); color: var(--accent); font-size: 0.68rem; font-weight: 800; }
   .nav-count:empty { display: none; }
@@ -297,7 +297,7 @@
     form { padding: 25px 20px; }
     .material-options { grid-template-columns: 1fr; }
     .nav-cta { padding: 8px 16px; font-size: 0.75rem; }
-    .nav-drop { display: none; }
+    .nav-link { font-size: 0.78rem; }
     .section { padding: 50px 0; }
   }
 </style>
@@ -311,23 +311,7 @@
   <div class="container nav-inner">
     <div class="logo"><div class="logo-mark">🖨️</div>3D LAB</div>
     <div class="nav-right">
-      <div class="nav-drop" data-drop="works">
-        <button type="button" class="nav-link" aria-expanded="false" aria-haspopup="true">Работы <span class="nav-count" data-count-works></span></button>
-        <div class="nav-panel">
-          <div class="nav-panel-head">Последние работы</div>
-          <div class="nav-thumbs" data-nav-works></div>
-          <a class="nav-panel-btn" href="gallery.html">Развернуть все работы →</a>
-        </div>
-      </div>
-
-      <div class="nav-drop" data-drop="reviews">
-        <button type="button" class="nav-link" aria-expanded="false" aria-haspopup="true">Отзывы <span class="nav-count" data-count-reviews></span></button>
-        <div class="nav-panel">
-          <div class="nav-panel-head">Отзывы клиентов</div>
-          <div data-nav-reviews></div>
-          <a class="nav-panel-btn" href="gallery.html#reviews">Все отзывы →</a>
-        </div>
-      </div>
+      <a href="gallery.html" class="nav-link">Работы и отзывы <span class="nav-count" data-count-works></span></a>
 
       <a href="#order" class="nav-cta">Оставить заявку</a>
     </div>
@@ -538,39 +522,6 @@
         <li>Никаких вложений в оборудование</li>
         <li>Деталь готова к использованию</li>
       </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ОТЗЫВЫ -->
-<section class="section container">
-  <div class="reveal">
-    <h2 class="section-title">Нам <span style="color: var(--accent);">доверяют</span></h2>
-  </div>
-  <div class="grid-3">
-    <div class="review-card reveal">
-      <div class="review-stars">★★★★★</div>
-      <p class="review-text">«Нужна была редкая деталь. Сделали по фото за 2 дня. Работает идеально!»</p>
-      <div class="review-author">
-        <div class="review-avatar">А</div>
-        <div><div class="review-name">Алексей</div><div class="review-role">Ремонт техники</div></div>
-      </div>
-    </div>
-    <div class="review-card reveal">
-      <div class="review-stars">★★★★★</div>
-      <p class="review-text">«Заказывал прототип корпуса. Качество печати потрясающее, слои не видно.»</p>
-      <div class="review-author">
-        <div class="review-avatar">М</div>
-        <div><div class="review-name">Мария</div><div class="review-role">Разработчик</div></div>
-      </div>
-    </div>
-    <div class="review-card reveal">
-      <div class="review-stars">★★★★★</div>
-      <p class="review-text">«Сделали партию креплений. Прочные, точные размеры. Обращусь еще.»</p>
-      <div class="review-author">
-        <div class="review-avatar">Д</div>
-        <div><div class="review-name">Дмитрий</div><div class="review-role">Мастерская</div></div>
-      </div>
     </div>
   </div>
 </section>
@@ -935,6 +886,6 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 
-<script src="gallery.js?v=3"></script>
+<script src="gallery.js?v=4"></script>
 </body>
 </html>

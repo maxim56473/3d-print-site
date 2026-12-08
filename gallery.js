@@ -20,7 +20,7 @@ const WORKS = [
 const REVIEWS = [
   { name: 'Покупатель', city: '', text: 'Енот с пушкой — забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', material: '' },
   { name: 'Покупатель', city: '', text: 'Злой кот с ножом — всё устраивает, спасибо!', material: '' },
-  { name: 'Покупатель', city: '', text: 'Дракон — это первая печать под заказ. Отзыв не оставлен.', material: '' },
+  { name: 'Заказчик', city: '', text: 'Дракон — это первая печать под заказ. Заказчик отзыв не оставил.', material: '' },
   { name: 'Покупатель', city: '', text: 'Жаба — взял попробовать, очень понравилось, дёшево.', material: '' },
   { name: 'Покупатель', city: '', text: 'Капибара как всегда на чилле. Гладенькая, милая, поставил на стол — глаз радует! Быстро пришла.', material: '' }
 ];
@@ -111,52 +111,11 @@ const REVIEWS = [
 
   function renderNav(list) {
     const reviewsList = (REVIEWS || []).filter((r) => r && r.text);
+    const total = list.length + reviewsList.length;
 
     document.querySelectorAll('[data-count-works]').forEach((el) => {
-      el.textContent = list.length ? String(list.length) : '';
+      el.textContent = total ? String(total) : '';
     });
-    document.querySelectorAll('[data-count-reviews]').forEach((el) => {
-      el.textContent = reviewsList.length ? String(reviewsList.length) : '';
-    });
-
-    const thumbs = document.querySelector('[data-nav-works]');
-    if (thumbs) {
-      thumbs.innerHTML = '';
-      const recent = list.slice(0, 3);
-      if (!recent.length) {
-        for (let i = 0; i < 3; i++) {
-          const ph = document.createElement('div');
-          ph.className = 'nav-thumb-empty';
-          ph.textContent = '📷';
-          thumbs.appendChild(ph);
-        }
-      } else {
-        recent.forEach((w) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'nav-thumb';
-          b.title = w.title;
-          b.innerHTML = '<img src="' + w.src + '" alt="' + w.title + '" loading="lazy">';
-          b.addEventListener('click', () => openLightbox(w));
-          thumbs.appendChild(b);
-        });
-      }
-    }
-
-    const revBox = document.querySelector('[data-nav-reviews]');
-    if (revBox) {
-      revBox.innerHTML = reviewsList.length
-        ? reviewsList
-            .slice(0, 2)
-            .map(
-              (r) =>
-                '<div class="nav-review">' +
-                r.text +
-                '<b>' + [r.name, r.city].filter(Boolean).join(' · ') + '</b></div>'
-            )
-            .join('')
-        : '<div class="nav-empty">Пока нет отзывов — появятся после первых заказов</div>';
-    }
   }
 
   function initNav() {
