@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>3D LAB · Инженерная печать премиум-класса</title>
 <meta name="description" content="Печатаем детали, которые работают. От миниатюр 0.2 мм до габаритов 256×256×256 мм.">
+<meta name="theme-color" content="#030406">
+<link rel="canonical" href="https://maxim56473.github.io/3d-print-site/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="3D LAB">
+<meta property="og:title" content="3D LAB · Инженерная печать премиум-класса">
+<meta property="og:description" content="Печатаем детали, которые работают. От миниатюр 0.2 мм до габаритов 256×256×256 мм.">
+<meta property="og:url" content="https://maxim56473.github.io/3d-print-site/">
+<meta property="og:image" content="https://maxim56473.github.io/3d-print-site/images/petg-black.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
@@ -180,7 +190,25 @@
   .success-text { color: var(--accent); font-weight: 800; font-size: 1.1rem; }
   .success-sub { color: var(--muted); font-size: 0.85rem; }
 
-  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 30px 0; text-align: center; color: var(--muted); font-size: 0.85rem; position: relative; z-index: 2; }
+  /* СОГЛАСИЕ НА ОБРАБОТКУ ДАННЫХ */
+  .consent-field { margin-bottom: 18px; padding-top: 2px; }
+  .consent-label { display: flex; gap: 11px; align-items: flex-start; cursor: pointer; font-size: 0.79rem; line-height: 1.55; color: var(--muted-2); }
+  .consent-label input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; min-width: 18px; margin-top: 1px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(0,0,0,0.35); cursor: pointer; position: relative; transition: 0.25s; }
+  .consent-label input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+  .consent-label input[type=checkbox]:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #000; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .consent-label input[type=checkbox]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,224,164,0.25); }
+  .consent-label.error-state { color: #ff6b6b; }
+  .consent-label a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  .status { margin-top: 14px; text-align: center; font-size: 0.88rem; }
+  .status.error { color: #ff6b6b; }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 34px 0; text-align: center; color: var(--muted); font-size: 0.85rem; position: relative; z-index: 2; }
+  .footer-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .footer-contacts { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .footer-legal { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 0.76rem; color: var(--muted-2); line-height: 1.7; }
+  footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.15); transition: 0.3s; }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
 
   .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.16,1,0.3,1); }
   .reveal.visible { opacity: 1; transform: translateY(0); }
@@ -501,16 +529,34 @@
         <textarea id="comment" name="comment" rows="3" placeholder="Опишите деталь или вставьте ссылку на модель"></textarea>
       </div>
 
+      <div class="consent-field">
+        <label class="consent-label" for="consent">
+          <input type="checkbox" id="consent" name="consent" required>
+          <span>Согласен на обработку персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>. Условия работы — <a href="oferta.html" target="_blank" rel="noopener">здесь</a>.</span>
+        </label>
+      </div>
+
       <button type="submit" class="submit" id="submitBtn">Отправить заявку</button>
-      <p style="margin-top: 15px; font-size: 0.75rem; color: var(--muted-2); text-align: center;">Нажимая кнопку, вы соглашаетесь на обработку данных.</p>
+
       <div id="formStatus" class="status"></div>
     </form>
   </div>
 </section>
 
 <footer>
-  <div class="container">
-    © <span id="year">2026</span> 3D Print Lab · Инженерная 3D-печать
+  <div class="container footer-inner">
+    <div class="footer-contacts">
+      <a href="mailto:89137914972@mail.ru">89137914972@mail.ru</a>
+      <span>Новосибирск, Кольцово</span>
+    </div>
+    <div class="footer-legal">
+      <span>Исполнитель: частный мастер 3D LAB</span>
+      <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="oferta.html">Условия оказания услуг</a>
+    </div>
+    <div class="footer-legal">
+      <span>© <span id="year">2026</span> 3D LAB · Инженерная 3D-печать</span>
+    </div>
   </div>
 </footer>
 
@@ -707,6 +753,13 @@ materialsData.forEach(mat => {
 const form = document.getElementById('orderForm');
 const submitBtn = document.getElementById('submitBtn');
 const status = document.getElementById('formStatus');
+const consentBox = document.getElementById('consent');
+
+if (consentBox) {
+  consentBox.addEventListener('change', () => {
+    consentBox.closest('.consent-label').classList.remove('error-state');
+  });
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -729,6 +782,15 @@ form.addEventListener('submit', async (e) => {
   if (!data.name || !data.contact) {
     status.textContent = 'Пожалуйста, заполните имя и контакт.';
     status.className = 'status error';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Отправить заявку';
+    return;
+  }
+
+  if (!formData.get('consent')) {
+    status.textContent = 'Поставьте галочку согласия на обработку персональных данных.';
+    status.className = 'status error';
+    consentBox.closest('.consent-label').classList.add('error-state');
     submitBtn.disabled = false;
     submitBtn.textContent = 'Отправить заявку';
     return;

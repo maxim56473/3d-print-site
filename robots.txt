@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /images/
+
+Sitemap: https://maxim56473.github.io/3d-print-site/sitemap.xml
