@@ -14,7 +14,7 @@ const WORKS = [
     review: 'Забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', author: 'Покупатель' },
   { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'PLA · фигурка',
     review: 'Всё устраивает, спасибо!', author: 'Покупатель' },
-  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'PLA · первая печать под заказ' },
+  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'PLA · фигурка на заказ' },
   { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'PLA · фигурка',
     review: 'Взял попробовать — очень понравилось, дёшево.', author: 'Покупатель' },
   { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'PLA · фигурка',
@@ -53,21 +53,45 @@ const REVIEWS = WORKS.filter((w) => w.review).map((w) => ({
   }
 
   function workCard(w, list) {
-    const card = document.createElement('button');
-    card.type = 'button';
+    const card = document.createElement('div');
     card.className = 'work-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', 'Открыть фото: ' + w.title);
     card.innerHTML =
       '<span class="work-photo"><img src="' + w.src + '" alt="' + w.title + ' — 3D-печать" loading="lazy"></span>' +
-      '<span class="work-caption"><span class="work-title">' + w.title + '</span>' +
+      '<div class="work-caption"><span class="work-title">' + w.title + '</span>' +
       (w.meta ? '<span class="work-meta">' + w.meta + '</span>' : '') +
       (w.review
         ? '<span class="work-review"><span class="work-review-text">' + w.review + '</span>' +
           (w.author ? '<span class="work-review-author">' + w.author + '</span>' : '') +
           '</span>'
         : '') +
-      '</span>';
-    card.addEventListener('click', () => openLightbox(w, list));
+      '<button type="button" class="work-order">Заказать такую же</button>' +
+      '</div>';
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.work-order')) return;
+      openLightbox(w, list);
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(w, list);
+      }
+    });
+
+    const orderBtn = card.querySelector('.work-order');
+    orderBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof window.goToOrder === 'function') {
+        window.goToOrder('Хочу такую же модель: «' + w.title + '»');
+      } else {
+        window.location.href = 'index.html#order';
+      }
+    });
+
     return card;
   }
 

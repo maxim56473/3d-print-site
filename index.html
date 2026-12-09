@@ -129,9 +129,10 @@
   .use-card.all-in .use-desc { max-width: 600px; }
 
   /* ПАЛИТРА МАТЕРИАЛОВ (НОВЫЙ БЛОК) */
-  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-  .palette-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; transition: 0.4s; }
+  .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .palette-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; transition: 0.4s; cursor: pointer; text-align: left; width: 100%; padding: 0; font-family: inherit; color: inherit; }
   .palette-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,224,164,0.1); }
+  .palette-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .palette-img-wrap { width: 100%; height: 160px; background: #111; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .palette-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
   .palette-card:hover .palette-img-wrap img { transform: scale(1.1); }
@@ -139,6 +140,8 @@
   .palette-info { padding: 15px; text-align: center; }
   .palette-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
   .palette-type { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .palette-hint { margin-top: 10px; font-size: 0.72rem; color: var(--muted-2); opacity: 0; transition: 0.3s; }
+  .palette-card:hover .palette-hint { opacity: 1; color: var(--accent); }
 
   /* КЕЙСЫ */
   .case-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 30px; transition: 0.4s; display: flex; flex-direction: column; }
@@ -217,14 +220,6 @@
   .material-radio input:checked + .radio-custom { background: rgba(0,224,164,0.1); border-color: var(--accent); color: var(--accent); }
   button.submit { width: 100%; padding: 18px; margin-top: 10px; background: var(--grad); color: #000; border: none; border-radius: 14px; font-size: 1rem; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
   button.submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,224,164,0.4); }
-  .success-animation { display: flex; flex-direction: column; align-items: center; padding: 10px 0; animation: fadeInUp 0.5s forwards; }
-  @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
-  .checkmark { width: 50px; height: 50px; stroke: var(--accent); stroke-width: 2; fill: none; margin-bottom: 10px; }
-  .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: stroke 0.6s forwards; }
-  .checkmark__check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s 0.6s forwards; }
-  @keyframes stroke { 100% { stroke-dashoffset: 0; } }
-  .success-text { color: var(--accent); font-weight: 800; font-size: 1.1rem; }
-  .success-sub { color: var(--muted); font-size: 0.85rem; }
 
   /* ГАЛЕРЕЯ РАБОТ */
   .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
@@ -240,6 +235,8 @@
   .work-review-text::before { content: '«'; color: var(--accent); }
   .work-review-text::after { content: '»'; color: var(--accent); }
   .work-review-author { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: var(--accent); }
+  .work-order { margin-top: 12px; align-self: flex-start; padding: 9px 16px; border-radius: 100px; border: 1px solid rgba(0,224,164,0.4); background: rgba(0,224,164,0.08); color: var(--accent); font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.25s; }
+  .work-order:hover { background: var(--accent); border-color: var(--accent); color: #000; }
   .work-empty { border: 1px dashed rgba(255,255,255,0.12); border-radius: 16px; aspect-ratio: 1 / 1; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; color: var(--muted-2); font-size: 0.8rem; text-align: center; padding: 20px; background: rgba(255,255,255,0.01); }
   .work-empty-icon { font-size: 1.8rem; opacity: 0.5; }
   .gallery-more { text-align: center; margin-top: 30px; }
@@ -296,11 +293,27 @@
   .status { margin-top: 14px; text-align: center; font-size: 0.88rem; }
   .status.error { color: #ff6b6b; }
 
-  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 34px 0; text-align: center; color: var(--muted); font-size: 0.85rem; position: relative; z-index: 2; }
-  .footer-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .footer-contacts { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
-  .footer-legal { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 0.76rem; color: var(--muted-2); line-height: 1.7; }
-  footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.15); transition: 0.3s; }
+  /* МОДАЛЬНОЕ ОКНО УСПЕХА */
+  .success-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3,4,6,0.82); backdrop-filter: blur(10px); animation: modalFade 0.25s ease forwards; }
+  .success-modal[hidden] { display: none; }
+  @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+  .success-card { position: relative; width: 100%; max-width: 440px; padding: 40px 32px 32px; border-radius: 26px; border: 1px solid rgba(0,224,164,0.25); background: linear-gradient(180deg, rgba(20,24,34,0.98), rgba(8,10,16,0.99)); box-shadow: 0 40px 90px rgba(0,0,0,0.8); text-align: center; animation: modalPop 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes modalPop { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .success-card-icon { width: 66px; height: 66px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #000; font-size: 2rem; font-weight: 800; }
+  .success-card h3 { font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 10px; }
+  .success-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; margin-bottom: 24px; }
+  .success-card button { width: 100%; padding: 15px; border: none; border-radius: 13px; background: var(--grad); color: #000; font-family: inherit; font-size: 0.95rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; transition: 0.25s; }
+  .success-card button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,224,164,0.35); }
+  .success-card-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 0.85rem; line-height: 1; cursor: pointer; transition: 0.25s; }
+  .success-card-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 30px 0 34px; text-align: center; color: var(--muted); position: relative; z-index: 2; }
+  .footer-inner { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .footer-line { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; justify-content: center; font-size: 13px; line-height: 1.7; color: #aeb7c6; }
+  .footer-line .dot { color: rgba(255,255,255,0.25); }
+  .footer-req { color: #d3dae6; font-weight: 600; }
+  .footer-copy { font-size: 12px; color: #7b8598; margin-top: 2px; }
+  footer a { color: #aeb7c6; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.18); transition: 0.3s; }
   footer a:hover { color: var(--accent); border-color: var(--accent); }
 
   .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.16,1,0.3,1); }
@@ -312,6 +325,7 @@
   @media (max-width: 1024px) {
     .grid-3 { grid-template-columns: repeat(2, 1fr); }
     .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .palette-grid { grid-template-columns: repeat(2, 1fr); }
     .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 30px; }
     .steps-grid::before { display: none; }
     .use-card.all-in { grid-column: span 2; }
@@ -329,6 +343,12 @@
     .nav-cta { padding: 8px 16px; font-size: 0.75rem; }
     .nav-link { font-size: 0.78rem; }
     .section { padding: 50px 0; }
+    .palette-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .footer-line { font-size: 12px; }
+  }
+
+  @media (max-width: 480px) {
+    .palette-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -660,10 +680,28 @@
         </p>
       </div>
 
+      <div class="field">
+        <label>Способ получения</label>
+        <div class="material-options">
+          <label class="material-radio">
+            <input type="radio" name="delivery" value="Самовывоз (Кольцово)" checked>
+            <span class="radio-custom">Самовывоз</span>
+          </label>
+          <label class="material-radio">
+            <input type="radio" name="delivery" value="Доставка по городу">
+            <span class="radio-custom">Доставка по городу</span>
+          </label>
+          <label class="material-radio">
+            <input type="radio" name="delivery" value="СДЭК или Почта">
+            <span class="radio-custom">СДЭК / Почта</span>
+          </label>
+        </div>
+      </div>
+
       <div class="consent-field">
         <label class="consent-label" for="consent">
           <input type="checkbox" id="consent" name="consent" required>
-          <span>Согласен на обработку персональных данных и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>. Условия работы — <a href="oferta.html" target="_blank" rel="noopener">здесь</a>.</span>
+          <span>Я ознакомлен(а) и согласен(на) с <a href="privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a>, <a href="consent.html" target="_blank" rel="noopener">Согласием на обработку персональных данных</a> и <a href="oferta.html" target="_blank" rel="noopener">Условиями оказания услуг</a>.</span>
         </label>
       </div>
 
@@ -676,20 +714,37 @@
 
 <footer>
   <div class="container footer-inner">
-    <div class="footer-contacts">
+    <div class="footer-line">
       <a href="mailto:89137914972@mail.ru">89137914972@mail.ru</a>
+      <span class="dot">•</span>
       <span>Новосибирск, Кольцово</span>
     </div>
-    <div class="footer-legal">
-      <span>Исполнитель: частный мастер 3D LAB</span>
+    <div class="footer-line footer-req">
+      Самозанятый (НПД) Бузмаков Максим Витальевич
+      <span class="dot">•</span>
+      <span>ИНН 422312373598</span>
+    </div>
+    <div class="footer-line">
       <a href="privacy.html">Политика конфиденциальности</a>
+      <span class="dot">•</span>
+      <a href="consent.html">Согласие на обработку ПДн</a>
+      <span class="dot">•</span>
       <a href="oferta.html">Условия оказания услуг</a>
     </div>
-    <div class="footer-legal">
-      <span>© <span id="year">2026</span> 3D LAB · Инженерная 3D-печать</span>
-    </div>
+    <div class="footer-line footer-copy">© <span id="year">2026</span> 3D LAB. Инженерная 3D-печать</div>
   </div>
 </footer>
+
+<!-- МОДАЛЬНОЕ ОКНО ПОСЛЕ ОТПРАВКИ ЗАЯВКИ -->
+<div class="success-modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle" hidden>
+  <div class="success-card">
+    <button type="button" class="success-card-close" id="successClose" aria-label="Закрыть">✕</button>
+    <div class="success-card-icon">✓</div>
+    <h3 id="successTitle">Заявка отправлена</h3>
+    <p>Спасибо! Свяжусь с вами в ближайшее время, уточню детали и назову стоимость. Обычно отвечаю в течение дня.</p>
+    <button type="button" id="successOk">Хорошо</button>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
@@ -861,9 +916,11 @@ const materialsData = [
 const paletteContainer = document.getElementById('palette-container');
 
 materialsData.forEach(mat => {
-  const card = document.createElement('div');
+  const card = document.createElement('button');
+  card.type = 'button';
   card.className = 'palette-card';
-  
+  card.setAttribute('aria-label', 'Выбрать материал: ' + mat.name + ', ' + mat.type);
+
   // Если картинки нет (404), показываем заглушку
   card.innerHTML = `
     <div class="palette-img-wrap">
@@ -873,8 +930,19 @@ materialsData.forEach(mat => {
     <div class="palette-info">
       <div class="palette-name">${mat.name}</div>
       <div class="palette-type">${mat.type}</div>
+      <div class="palette-hint">Выбрать этот пластик →</div>
     </div>
   `;
+
+  // Клик по карточке: выбираем тип пластика в форме и прокручиваем к ней
+  card.addEventListener('click', () => {
+    const isPetg = /PETG/i.test(mat.type);
+    const value = isPetg ? 'PETG' : 'PLA';
+    const radio = document.querySelector('input[name="material"][value="' + value + '"]');
+    if (radio) radio.checked = true;
+    goToOrder('');
+  });
+
   paletteContainer.appendChild(card);
 });
 
@@ -966,6 +1034,53 @@ function readFileAsBase64(file) {
   });
 }
 
+// ---------- модальное окно успеха ----------
+const successModal = document.getElementById('successModal');
+
+function openSuccessModal() {
+  if (!successModal) return;
+  successModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const ok = document.getElementById('successOk');
+  if (ok) ok.focus({ preventScroll: true });
+}
+
+function closeSuccessModal() {
+  if (!successModal) return;
+  successModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+if (successModal) {
+  successModal.addEventListener('click', (e) => {
+    if (e.target === successModal) closeSuccessModal();
+  });
+  const okBtn = document.getElementById('successOk');
+  const closeBtn = document.getElementById('successClose');
+  if (okBtn) okBtn.addEventListener('click', closeSuccessModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeSuccessModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !successModal.hidden) closeSuccessModal();
+  });
+}
+
+// ---------- быстрый переход к форме ----------
+function goToOrder(prefill) {
+  const comment = document.getElementById('comment');
+  if (comment && prefill) {
+    comment.value = prefill;
+    comment.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const order = document.getElementById('order');
+  if (order) order.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    if (comment) comment.focus({ preventScroll: true });
+  }, 700);
+}
+
+// Доступно для gallery.js (кнопка «Заказать такую же»)
+window.goToOrder = goToOrder;
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   submitBtn.disabled = true;
@@ -978,6 +1093,7 @@ form.addEventListener('submit', async (e) => {
     name: formData.get('name').trim(),
     contact: formData.get('contact').trim(),
     material: formData.get('material'),
+    delivery: formData.get('delivery') || 'Самовывоз (Кольцово)',
     comment: formData.get('comment').trim()
   };
 
@@ -1017,18 +1133,10 @@ form.addEventListener('submit', async (e) => {
 
     if (!result.ok) throw new Error(result.error || 'Ошибка отправки');
 
-    status.innerHTML = `
-      <div class="success-animation">
-        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-          <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
-          <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
-        </svg>
-        <span class="success-text">Заявка отправлена!</span>
-        <span class="success-sub">Свяжусь с вами в ближайшее время</span>
-      </div>
-    `;
     form.reset();
     showFile(null);
+    status.innerHTML = '';
+    openSuccessModal();
   } catch (err) {
     status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз.';
     status.className = 'status error';
@@ -1039,6 +1147,6 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 
-<script src="gallery.js?v=9"></script>
+<script src="gallery.js?v=10"></script>
 </body>
 </html>
