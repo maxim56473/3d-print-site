@@ -10,8 +10,6 @@
    ========================================================== */
 
 const WORKS = [
-  { src: 'images/gallery/benchy.jpg', title: 'Кораблик (3DBenchy)', meta: 'PLA · тест печати',
-    review: 'Тестовая печать на белом PLA — слои почти не видны, детали мелкие, но чёткие.', author: '3D LAB' },
   { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'Фигурка',
     review: 'Забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', author: 'Покупатель' },
   { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'Фигурка',
