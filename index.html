@@ -206,6 +206,9 @@
   .file-chosen-name { flex: 1; color: #fff; word-break: break-all; }
   .file-chosen-remove { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; font-size: 0.8rem; line-height: 1; transition: 0.25s; }
   .file-chosen-remove:hover { border-color: #ff5c5c; color: #ff5c5c; }
+  .file-note { margin-top: 10px; font-size: 0.78rem; line-height: 1.55; color: var(--muted); }
+  .file-note a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(0,224,164,0.35); transition: 0.2s; }
+  .file-note a:hover { border-bottom-color: var(--accent); }
   .material-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .material-radio { cursor: pointer; }
   .material-radio input { position: absolute; opacity: 0; }
@@ -647,6 +650,13 @@
           <span class="file-chosen-name"></span>
           <button type="button" class="file-chosen-remove" id="fileRemove" aria-label="Убрать файл">✕</button>
         </div>
+        <p class="file-note">
+          Если файла нет — просто опишите словами или скиньте фото, смоделируем.
+          Готовые модели ищем на
+          <a href="https://www.printables.com" target="_blank" rel="noopener">Printables</a>,
+          <a href="https://makerworld.com" target="_blank" rel="noopener">MakerWorld</a> и
+          <a href="https://www.thingiverse.com" target="_blank" rel="noopener">Thingiverse</a>.
+        </p>
       </div>
 
       <div class="consent-field">
