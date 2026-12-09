@@ -10,15 +10,14 @@
    ========================================================== */
 
 const WORKS = [
-  { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'Фигурка',
+  { src: 'images/gallery/enot-pushka.jpg', title: 'Енот с пушкой', meta: 'PLA · фигурка',
     review: 'Забавная штука, на столе рядом с монитором смотрится отлично. Приехал целый, без сколов.', author: 'Покупатель' },
-  { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'Фигурка',
+  { src: 'images/gallery/kot-nozh.jpg', title: 'Злой кот с ножом', meta: 'PLA · фигурка',
     review: 'Всё устраивает, спасибо!', author: 'Покупатель' },
-  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'Первая печать под заказ',
-    review: 'Первая печать под заказ. Заказчик отзыв не оставил.', author: 'Заказчик' },
-  { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'Фигурка',
+  { src: 'images/gallery/drakon.jpg', title: 'Дракон', meta: 'PLA · первая печать под заказ' },
+  { src: 'images/gallery/zhaba.jpg', title: 'Жаба', meta: 'PLA · фигурка',
     review: 'Взял попробовать — очень понравилось, дёшево.', author: 'Покупатель' },
-  { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'Фигурка',
+  { src: 'images/gallery/kapibara.jpg', title: 'Капибара', meta: 'PLA · фигурка',
     review: 'Как всегда на чилле. Гладенькая, милая, поставил на стол — глаз радует! Быстро пришла.', author: 'Покупатель' }
 ];
 

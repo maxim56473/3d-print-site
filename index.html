@@ -194,6 +194,18 @@
   input[type=text], textarea { width: 100%; padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; color: #fff; font-size: 1rem; font-family: inherit; transition: 0.3s; }
   input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.5); box-shadow: 0 0 0 4px rgba(0,224,164,0.15); }
   textarea { resize: vertical; min-height: 90px; }
+  .field label .field-hint { text-transform: none; letter-spacing: 0; color: rgba(255,255,255,0.3); font-weight: 500; font-size: 0.75rem; }
+  .file-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 22px 18px; border: 1px dashed rgba(255,255,255,0.18); border-radius: 14px; background: rgba(0,0,0,0.25); cursor: pointer; transition: 0.25s; text-align: center; }
+  .file-drop[hidden], .file-chosen[hidden] { display: none; }
+  .file-drop:hover, .file-drop.drag { border-color: var(--accent); background: rgba(0,224,164,0.06); }
+  .file-drop-icon { font-size: 1.4rem; line-height: 1; }
+  .file-drop-text { font-size: 0.9rem; color: #fff; text-transform: none; letter-spacing: 0; }
+  .file-drop-text b { color: var(--accent); }
+  .file-drop-sub { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.02em; text-transform: none; }
+  .file-chosen { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border: 1px solid rgba(0,224,164,0.3); background: rgba(0,224,164,0.06); border-radius: 12px; font-size: 0.88rem; }
+  .file-chosen-name { flex: 1; color: #fff; word-break: break-all; }
+  .file-chosen-remove { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; font-size: 0.8rem; line-height: 1; transition: 0.25s; }
+  .file-chosen-remove:hover { border-color: #ff5c5c; color: #ff5c5c; }
   .material-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .material-radio { cursor: pointer; }
   .material-radio input { position: absolute; opacity: 0; }
@@ -364,7 +376,7 @@
       <div class="stat-label">Минимальная точность</div>
     </div>
     <div class="stat-card reveal">
-      <div class="stat-value"><span data-count="256">0</span><span class="stat-suffix"> мм³</span></div>
+      <div class="stat-value">256×256×256<span class="stat-suffix"> мм</span></div>
       <div class="stat-label">Максимальный габарит</div>
     </div>
     <div class="stat-card reveal">
@@ -619,7 +631,22 @@
 
       <div class="field">
         <label for="comment">Что нужно напечатать?</label>
-        <textarea id="comment" name="comment" rows="3" placeholder="Опишите деталь или вставьте ссылку на модель"></textarea>
+        <textarea id="comment" name="comment" rows="3" placeholder="Опишите деталь словами — размер, для чего нужна"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="fileInput">Файл модели или фото <span class="field-hint">не обязательно</span></label>
+        <label class="file-drop" id="fileDrop" for="fileInput">
+          <span class="file-drop-icon">📎</span>
+          <span class="file-drop-text"><b>Прикрепить файл</b> — модель или фото поломки</span>
+          <span class="file-drop-sub">.stl, .3mf, .obj, .step, .zip или картинка · до 10 МБ</span>
+        </label>
+        <input type="file" id="fileInput" name="file" accept=".stl,.3mf,.obj,.step,.stp,.zip,.rar,image/*" hidden>
+        <div class="file-chosen" id="fileChosen" hidden>
+          <span class="file-chosen-icon">📄</span>
+          <span class="file-chosen-name"></span>
+          <button type="button" class="file-chosen-remove" id="fileRemove" aria-label="Убрать файл">✕</button>
+        </div>
       </div>
 
       <div class="consent-field">
@@ -854,6 +881,80 @@ if (consentBox) {
   });
 }
 
+// ---------- прикрепление файла ----------
+const fileInput = document.getElementById('fileInput');
+const fileDrop = document.getElementById('fileDrop');
+const fileChosen = document.getElementById('fileChosen');
+const fileRemove = document.getElementById('fileRemove');
+const FILE_LIMIT = 10 * 1024 * 1024; // 10 МБ
+let pickedFile = null;
+
+function fileSizeText(bytes) {
+  if (bytes < 1024) return bytes + ' Б';
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' КБ';
+  return (bytes / 1024 / 1024).toFixed(1) + ' МБ';
+}
+
+function showFile(file) {
+  pickedFile = file;
+  if (!file) {
+    fileChosen.hidden = true;
+    fileDrop.hidden = false;
+    fileInput.value = '';
+    return;
+  }
+  fileChosen.querySelector('.file-chosen-name').textContent = file.name + ' · ' + fileSizeText(file.size);
+  fileChosen.hidden = false;
+  fileDrop.hidden = true;
+}
+
+function acceptFile(file) {
+  if (!file) return;
+  if (file.size > FILE_LIMIT) {
+    status.textContent = 'Файл больше 10 МБ. Пришлите ссылку на модель в поле описания.';
+    status.className = 'status error';
+    fileInput.value = '';
+    return;
+  }
+  status.textContent = '';
+  status.className = 'status';
+  showFile(file);
+}
+
+fileInput.addEventListener('change', () => {
+  acceptFile(fileInput.files && fileInput.files[0]);
+});
+
+fileRemove.addEventListener('click', () => showFile(null));
+
+['dragenter', 'dragover'].forEach((ev) => {
+  fileDrop.addEventListener(ev, (e) => { e.preventDefault(); fileDrop.classList.add('drag'); });
+});
+['dragleave', 'drop'].forEach((ev) => {
+  fileDrop.addEventListener(ev, (e) => { e.preventDefault(); fileDrop.classList.remove('drag'); });
+});
+fileDrop.addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) acceptFile(f);
+});
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || '');
+      const comma = raw.indexOf(',');
+      resolve({
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        data: comma >= 0 ? raw.slice(comma + 1) : raw
+      });
+    };
+    reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+    reader.readAsDataURL(file);
+  });
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   submitBtn.disabled = true;
@@ -890,6 +991,11 @@ form.addEventListener('submit', async (e) => {
   }
 
   try {
+    if (pickedFile) {
+      submitBtn.textContent = 'Отправка файла...';
+      data.file = await readFileAsBase64(pickedFile);
+    }
+
     const response = await fetch(SCRIPT_URL, {
       method: 'POST',
       // text/plain — чтобы браузер не отправлял preflight-запрос (Apps Script его не обрабатывает)
@@ -911,6 +1017,7 @@ form.addEventListener('submit', async (e) => {
       </div>
     `;
     form.reset();
+    showFile(null);
   } catch (err) {
     status.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз.';
     status.className = 'status error';
@@ -921,6 +1028,6 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 
-<script src="gallery.js?v=8"></script>
+<script src="gallery.js?v=9"></script>
 </body>
 </html>
